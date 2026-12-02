@@ -74,15 +74,27 @@ const [note, setNote] = useState(() => {
       }
       const newNote = await res.json()
       setNotes([...notes, newNote])
-      setForm({ title: '', body: '' })
+      setNote({ title: '', body: '' })
       titleRef.current.focus()
     } catch (err) {
       setError(err.message)
     }
   }
 
-    const handleDelete = useCallback((noteId) => {
-      setNotes((currentNotes) => currentNotes.filter((currentNote) => currentNote.id !== noteId))
+    const handleDelete = useCallback(async (noteId) => {
+      try {
+        const res = await fetch(API_URL + '/notes/' + noteId, {
+          method: 'DELETE',
+        })
+        if (!res.ok) {
+          throw new Error('The server answered ' + res.status)
+        }
+        setNotes((currentNotes) =>
+          currentNotes.filter((currentNote) => currentNote.id !== noteId)
+        )
+      } catch (err) {
+        setError(err.message)
+      }
     }, [])
 
   return (
